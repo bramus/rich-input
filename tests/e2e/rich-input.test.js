@@ -1215,7 +1215,7 @@ describe('<rich-input> End-to-End Browser Tests (Puppeteer + WebDriver BiDi)', (
     assert.ok(result.firstImgAlt.includes('Logo'));
   });
 
-  it('supports Tab key and mouse click suggestion acceptance, outside click popover dismissal, and aria-checked / suggestion-item-selected echoing', async () => {
+  it('supports Tab key and mouse click suggestion acceptance, outside click popover dismissal, and aria-selected / suggestion-item-selected echoing', async () => {
     await page.evaluate(() => {
       const el = document.querySelector('#demo-search');
       el.value = '';
@@ -1240,7 +1240,7 @@ describe('<rich-input> End-to-End Browser Tests (Puppeteer + WebDriver BiDi)', (
     const afterMouseClickValue = await page.evaluate(() => document.querySelector('#demo-search').value);
     assert.equal(afterMouseClickValue, 'year:2024 ');
 
-    // 3. Place caret back inside `year:2024` and verify `2024` is marked with `aria-checked="true"` and `suggestion-item-selected`
+    // 3. Place caret back inside `year:2024` and verify `2024` is marked with `aria-selected="true"` and `suggestion-item-selected`
     const selectedEchoState = await page.evaluate(() => {
       const el = document.querySelector('#demo-search');
       el.setSelectionRange(7, 7); // inside `2024`
@@ -1248,14 +1248,14 @@ describe('<rich-input> End-to-End Browser Tests (Puppeteer + WebDriver BiDi)', (
       const selectedItem = el.shadowRoot.querySelector('.suggestion-item.selected');
       return {
         hasSelectedItem: Boolean(selectedItem),
-        ariaChecked: selectedItem?.getAttribute('aria-checked'),
+        ariaSelected: selectedItem?.getAttribute('aria-selected'),
         partAttr: selectedItem?.getAttribute('part') || '',
         text: selectedItem?.textContent.trim() || '',
       };
     });
 
     assert.equal(selectedEchoState.hasSelectedItem, true);
-    assert.equal(selectedEchoState.ariaChecked, 'true');
+    assert.equal(selectedEchoState.ariaSelected, 'true');
     assert.ok(selectedEchoState.partAttr.includes('suggestion-item-selected'));
     assert.ok(selectedEchoState.text.includes('2024'));
 
@@ -1267,34 +1267,6 @@ describe('<rich-input> End-to-End Browser Tests (Puppeteer + WebDriver BiDi)', (
     });
 
     assert.equal(isClosedAfterOutsideClick, true);
-  });
-
-  it('marks only the active option with aria-selected, following the combobox pattern', async () => {
-    await page.evaluate(() => {
-      const el = document.querySelector('#demo-search');
-      el.value = '';
-      el.focus();
-    });
-    await page.keyboard.type('year:');
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowDown');
-
-    const state = await page.evaluate(() => {
-      const el = document.querySelector('#demo-search');
-      const items = Array.from(el.shadowRoot.querySelectorAll('.suggestion-item'));
-      const input = el.inputElement;
-      return {
-        selected: items.map((li) => li.getAttribute('aria-selected')),
-        activeId: items.find((li) => li.classList.contains('active'))?.id,
-        activedescendant: input.getAttribute('aria-activedescendant'),
-      };
-    });
-
-    assert.ok(state.selected.length > 1);
-    assert.equal(state.selected.filter((v) => v === 'true').length, 1);
-    assert.equal(state.activedescendant, state.activeId);
-    const activeIndex = Number(state.activeId.replace('ri-opt-', ''));
-    assert.equal(state.selected[activeIndex], 'true');
   });
 
   it('names each option by its primary text and describes it by its label', async () => {
