@@ -476,7 +476,7 @@ export class RichInput extends HTMLElement {
     super();
 
     this._internals = this.attachInternals ? this.attachInternals() : null;
-    this.attachShadow({ mode: 'open' });
+    this.attachShadow({ mode: 'open', delegatesFocus: true });
     this.shadowRoot.appendChild(TEMPLATE.content.cloneNode(true));
 
     // In browsers lacking OpaqueRange but supporting CSS Custom Highlights (Safari 17.2+, Firefox 141+),
@@ -1699,7 +1699,8 @@ export class RichInput extends HTMLElement {
       li.className = `suggestion-item${isAct ? ' active' : ''}${isSel ? ' selected' : ''}`;
       li.id = `ri-opt-${idx}`;
       li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', isSel ? 'true' : 'false');
+      li.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      li.setAttribute('aria-checked', isSel ? 'true' : 'false');
       const parts = ['suggestion-item'];
       if (isAct) parts.push('suggestion-item-active');
       if (isSel) parts.push('suggestion-item-selected');
@@ -1734,7 +1735,13 @@ export class RichInput extends HTMLElement {
       desc.textContent = (sug.description && sug.description !== sug.display) ? sug.description : '';
 
       content.appendChild(title);
-      if (desc.textContent) content.appendChild(desc);
+      title.id = `ri-opt-${idx}-title`;
+      li.setAttribute('aria-labelledby', title.id);
+      if (desc.textContent) {
+        desc.id = `ri-opt-${idx}-desc`;
+        content.appendChild(desc);
+        li.setAttribute('aria-describedby', desc.id);
+      }
 
       li.appendChild(content);
 
@@ -1782,7 +1789,8 @@ export class RichInput extends HTMLElement {
       const isSel = this._isSuggestionSelected(this._activeSuggestions[i]);
       items[i].classList.toggle('active', isAct);
       items[i].classList.toggle('selected', isSel);
-      items[i].setAttribute('aria-selected', isSel ? 'true' : 'false');
+      items[i].setAttribute('aria-selected', isAct ? 'true' : 'false');
+      items[i].setAttribute('aria-checked', isSel ? 'true' : 'false');
       const parts = ['suggestion-item'];
       if (isAct) parts.push('suggestion-item-active');
       if (isSel) parts.push('suggestion-item-selected');
